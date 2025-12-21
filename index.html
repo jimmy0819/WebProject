@@ -57,6 +57,7 @@
             border-radius: 30px;
             backdrop-filter: blur(5px);
             animation: bounce 2s infinite;
+            transition: opacity 0.5s;
         }
 
         @keyframes bounce {
@@ -98,11 +99,24 @@
         .modal-content {
             background: white;
             color: #1a0505;
-            padding: 40px;
-            border-radius: 20px;
+            padding: 30px;
+            border-radius: 24px;
             text-align: center;
-            max-width: 300px;
-            box-shadow: 0 0 30px #ff4d4d;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(255, 77, 77, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .gift-image {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            background: #f3f4f6;
+            display: none; 
         }
 
         .light-blink {
@@ -120,7 +134,6 @@
             0%, 100% { opacity: 0.2; transform: scale(0.8); }
             50% { opacity: 1; transform: scale(1.5); }
         }
-
         .light-wire {
             filter: drop-shadow(0 0 8px rgba(255,255,255,0.8));
             stroke-dasharray: 2000;
@@ -161,11 +174,11 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            color: white;
         }
 
         .audio-toggle:hover {
             background: rgba(255, 255, 255, 0.3);
-        }
     </style>
 </head>
 <body>
@@ -183,17 +196,18 @@
 
     <div id="wish-modal" onclick="closeModal()">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <h2 class="festive-font text-4xl text-red-600 mb-4">A Gift for You!</h2>
-            <p id="wish-text" class="text-xl font-bold italic mb-6"></p>
-            <button onclick="closeModal()" class="bg-red-600 text-white px-6 py-2 rounded-full font-bold">Close</button>
+            <img id="modal-image" class="gift-image" src="" alt="Gift Photo">
+            <h2 class="festive-font text-3xl text-red-600 mb-4">A Gift for You!</h2>
+            <p id="wish-text" class="text-xl font-bold italic mb-6 leading-relaxed"></p>
+            <button onclick="closeModal()" class="bg-red-600 hover:bg-red-700 text-white px-10 py-3 rounded-full font-bold transition-all transform hover:scale-105">Close</button>
         </div>
     </div>
 
     <div class="tree-scroll-container">
-        <h1 class="festive-font text-5xl md:text-7xl text-red-500 mb-4 font-bold drop-shadow-lg text-center">
-            Merry Christmas 圣诞快乐
+        <h1 class="festive-font text-5xl md:text-7xl text-red-500 mb-4 font-bold drop-shadow-lg text-center px-4">
+            Merry Christmas 圍巾大美女
         </h1>
-        <p class="text-white/70 italic mb-20 text-center">Journey down the tree to find 7 hidden gifts!</p>
+        <p class="text-white/70 italic mb-20 text-center text-lg">點開禮物!</p>
 
         <svg class="giant-tree-svg" viewBox="0 0 200 1600" preserveAspectRatio="none">
             <defs>
@@ -204,7 +218,7 @@
                 </linearGradient>
 
                 <linearGradient id="rainbowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" class="rainbow-animate" style="--d:0s" />
+                    <stop offset="0%" class="rainbow-animate" />
                     <stop offset="20%" stop-color="#ff8800" />
                     <stop offset="40%" stop-color="#ffff00" />
                     <stop offset="60%" stop-color="#00ff00" />
@@ -213,9 +227,12 @@
                 </linearGradient>
             </defs>
 
+            <!-- Top Star -->
             <polygon points="100,2 105,17 120,17 108,27 112,42 100,32 88,42 92,27 80,17 95,17" fill="#FFD700" style="filter: drop-shadow(0 0 10px gold);" />
+            <!-- Trunk -->
             <rect x="92" y="40" width="16" height="1550" fill="#3d2612" />
 
+            <!-- Foliage Segments -->
             <g fill="url(#treeGrad)">
                 <path d="M100 40 Q100 40, 70 140 L130 140 Q100 40, 100 40" />
                 <path d="M100 100 Q100 100, 65 200 L135 200 Q100 100, 100 100" />
@@ -233,10 +250,12 @@
                 <path d="M100 1480 Q100 1480, -5 1600 L205 1600 Q100 1480, 100 1480" />
             </g>
 
+            <!-- Light Wire -->
             <path class="light-wire" d="M100 100 L85 140 L115 140 L100 180 L60 230 L139 229 L100 300 L45 360 L155 360 L120 450 L80 450 L30 600 L100 680 L170 600 L60 800 L20 900 L180 900 L100 1000 L100 1150 L25 1200 L175 1200 L100 1480" 
                   fill="none" stroke="url(#rainbowGrad)" stroke-width="1.5" stroke-linecap="round" />
 
-            <g id="fairy-lights">
+
+                  <g id="fairy-lights">
                 <circle class="fairy-twinkle" style="--d:2s" cx="95" cy="120" r="2.5" fill="#fffacd" />
                 <circle class="fairy-twinkle" style="--d:1.5s" cx="110" cy="160" r="2.5" fill="#add8e6" />
                 <circle class="fairy-twinkle" style="--d:3s" cx="80" cy="200" r="2.5" fill="#ffb6c1" />
@@ -270,65 +289,61 @@
                 <circle cx="100" cy="1480" r="12" fill="#f1c40f" />
                 <circle cx="50" cy="1550" r="9" fill="#ffffff" opacity="0.6"/>
             </g>
-
-            <g class="gift-btn" onclick="openGift('Health and Vitality! 健康与活力！')">
+            <!-- Interactive Gift Boxes with Individual Images -->
+            <g class="gift-btn" onclick="openGift('祝我們越活越健康!(醫生說....)', 'https://picsum.photos/seed/health/400/300')">
                 <rect x="90" y="145" width="20" height="20" fill="#e74c3c" rx="2" />
                 <rect x="99" y="145" width="2" height="20" fill="#f1c40f" />
                 <rect x="90" y="154" width="20" height="2" fill="#f1c40f" />
             </g>
 
-            <g class="gift-btn" onclick="openGift('Abundant Wisdom! 智慧满满！')">
+            <g class="gift-btn" onclick="openGift('祝我們越活越聰明!(讀書讀起來)', 'https://picsum.photos/seed/smart/400/300')">
                 <rect x="60" y="360" width="25" height="25" fill="#2980b9" rx="2" />
                 <rect x="71.5" y="360" width="2" height="25" fill="#ffffff" />
                 <rect x="60" y="371.5" width="25" height="2" fill="#ffffff" />
             </g>
 
-            <g class="gift-btn" onclick="openGift('New Friendships! 广结良缘！')">
+            <g class="gift-btn" onclick="openGift('祝我們的朋友友誼長存!', 'https://picsum.photos/seed/friends/400/300')">
                 <rect x="120" y="600" width="28" height="28" fill="#27ae60" rx="2" />
                 <rect x="133" y="600" width="2" height="28" fill="#ecf0f1" />
                 <rect x="120" y="613" width="28" height="2" fill="#ecf0f1" />
             </g>
 
-            <g class="gift-btn" onclick="openGift('Endless Inspiration! 灵感无限！')">
+            <g class="gift-btn" onclick="openGift('祝我們工作不卡卡！', 'https://picsum.photos/seed/work/400/300')">
                 <rect x="40" y="850" width="30" height="30" fill="#f39c12" rx="2" />
                 <rect x="54" y="850" width="2" height="30" fill="#ffffff" />
                 <rect x="40" y="864" width="30" height="2" fill="#ffffff" />
             </g>
 
-            <g class="gift-btn" onclick="openGift('Inner Peace! 内心祥和！')">
+            <g class="gift-btn" onclick="openGift('祝我們每天好心情!', 'https://picsum.photos/seed/happy/400/300')">
                 <rect x="140" y="1100" width="35" height="35" fill="#8e44ad" rx="2" />
                 <rect x="156.5" y="1100" width="2" height="35" fill="#f1c40f" />
                 <rect x="140" y="1116.5" width="35" height="2" fill="#f1c40f" />
             </g>
 
-            <g class="gift-btn" onclick="openGift('Surprising Opportunities! 惊喜机遇！')">
+            <g class="gift-btn" onclick="openGift('祝我們出去玩都有驚喜!', 'https://picsum.photos/seed/travel/400/300')">
                 <rect x="20" y="1300" width="40" height="40" fill="#c0392b" rx="2" />
                 <rect x="39" y="1300" width="2" height="40" fill="#ffd700" />
                 <rect x="20" y="1319" width="40" height="2" fill="#ffd700" />
             </g>
 
-            <g class="gift-btn" onclick="openGift('True Love! 真爱永久！')">
+            <g class="gift-btn" onclick="openGift('祝我們長長久久!(嗨起來!)', 'https://picsum.photos/seed/forever/400/300')">
                 <rect x="130" y="1450" width="45" height="45" fill="#d35400" rx="2" />
                 <rect x="151.5" y="1450" width="2" height="45" fill="#ffffff" />
                 <rect x="130" y="1471.5" width="45" height="2" fill="#ffffff" />
             </g>
         </svg>
 
-        <div class="mt-10 text-center pb-20">
-            <h2 class="festive-font text-4xl text-green-400">Warmest Wishes 诚挚祝福</h2>
-            <p class="opacity-60">May your holiday be as prosperous as this tree! 愿您的佳节如这棵树般繁盛！</p>
+        <div class="mt-10 text-center pb-20 px-6">
+            <h2 class="festive-font text-4xl text-green-400 mb-2">Warmest Wishes 诚挚祝福</h2>
+            <p class="opacity-60 max-w-md mx-auto">May your holiday be as prosperous as this tree!</p>
         </div>
     </div>
 
     <script>
         // --- Audio Logic ---
         let audioStarted = false;
-        // Updated to use the local path: music/music.mp3
         const bgMusic = new Audio('music/Cmusic.mp3'); 
         bgMusic.loop = true;
-        bgMusic.volume = 0.5;
-
-        // Fallback or secondary sound effect (Mixkit remains as a generic bell)
         const jingleSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3');
 
         function toggleAudio() {
@@ -336,9 +351,7 @@
                 bgMusic.play().then(() => {
                     audioStarted = true;
                     document.getElementById('audio-icon').innerText = '🔊';
-                }).catch(e => {
-                    console.log("Audio playback was prevented by the browser. Interaction required.");
-                });
+                }).catch(e => console.log("User interaction required for audio"));
             } else {
                 if (bgMusic.paused) {
                     bgMusic.play();
@@ -353,7 +366,7 @@
         // --- Snow Logic ---
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
-        let width, height, snowflakes;
+        let width, height, snowflakes = [];
 
         function initSnow() {
             width = window.innerWidth;
@@ -361,61 +374,44 @@
             canvas.width = width;
             canvas.height = height;
             snowflakes = [];
-            const count = Math.floor(width / 5);
-            for (let i = 0; i < count; i++) {
-                snowflakes.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    r: Math.random() * 3 + 1,
-                    v: Math.random() * 1.5 + 0.5,
-                    sw: Math.random() * 2
-                });
-            }
-        }
-
-        function drawSnow() {
-            ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = 'white';
-            ctx.beginPath();
-            for (let i = 0; i < snowflakes.length; i++) {
-                const p = snowflakes[i];
-                ctx.moveTo(p.x, p.y);
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, true);
-            }
-            ctx.fill();
-            moveSnow();
-        }
-
-        function moveSnow() {
-            for (let i = 0; i < snowflakes.length; i++) {
-                const p = snowflakes[i];
-                p.y += p.v;
-                p.x += Math.sin(p.sw += 0.01) * 0.5;
-                if (p.y > height) {
-                    p.y = -10;
-                    p.x = Math.random() * width;
-                }
+            for (let i = 0; i < Math.floor(width/4); i++) {
+                snowflakes.push({ x: Math.random()*width, y: Math.random()*height, r: Math.random()*3+1, v: Math.random()*1.5+0.5, sw: Math.random()*2 });
             }
         }
 
         function animate() {
-            drawSnow();
+            ctx.clearRect(0,0,width,height);
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            snowflakes.forEach(p => {
+                ctx.moveTo(p.x, p.y);
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                p.y += p.v; p.x += Math.sin(p.sw += 0.01)*0.5;
+                if(p.y > height) p.y = -10;
+            });
+            ctx.fill();
             requestAnimationFrame(animate);
         }
 
-        // --- Interaction Logic ---
+        // --- Open Gift Logic ---
         const modal = document.getElementById('wish-modal');
+        const modalImg = document.getElementById('modal-image');
         const wishText = document.getElementById('wish-text');
 
-        function openGift(wish) {
-            // Attempt to start music on interaction if browser blocked it earlier
+        function openGift(wish, imageUrl) {
             if (!audioStarted) toggleAudio();
-            
-            // Play jingle sound
             jingleSound.currentTime = 0;
             jingleSound.play().catch(e => {});
 
             wishText.textContent = wish;
+            
+            if (imageUrl) {
+                modalImg.src = imageUrl;
+                modalImg.style.display = 'block';
+            } else {
+                modalImg.style.display = 'none';
+            }
+
             modal.style.display = 'flex';
         }
 
@@ -424,20 +420,9 @@
         }
 
         window.addEventListener('resize', initSnow);
-        window.onload = () => {
-            initSnow();
-            animate();
-        };
-
+        window.onload = () => { initSnow(); animate(); };
         window.addEventListener('scroll', () => {
-            const indicator = document.querySelector('.scroll-indicator');
-            if (window.scrollY > 150) {
-                indicator.style.opacity = '0';
-                indicator.style.pointerEvents = 'none';
-            } else {
-                indicator.style.opacity = '1';
-                indicator.style.pointerEvents = 'auto';
-            }
+            document.querySelector('.scroll-indicator').style.opacity = window.scrollY > 150 ? '0' : '1';
         });
     </script>
 </body>
