@@ -33,26 +33,12 @@
           </div>
         </div>
       </div>
-
-      <div class="mobile-quick-actions mobile-only">
-        <button
-          type="button"
-          class="btn btn-compact"
-          id="mobileAudioBtn"
-          aria-expanded="false"
-          aria-controls="audioToolbar"
-          title="Audio &amp; lesson controls"
-        >
-          <span aria-hidden="true">🔊</span>
-          <span id="mobileSpeedBadge">0.8x</span>
-        </button>
-      </div>
     </div>
 
     <div class="toolbar" id="audioToolbar">
-      <div class="control-group" title="Speech synthesis voice">
+      <div class="control-group voice-control" title="Traditional Chinese (zh-TW) voice">
         <label for="voiceSelect">Voice</label>
-        <select id="voiceSelect" aria-label="Chinese voice"></select>
+        <select id="voiceSelect" aria-label="Traditional Chinese voice"></select>
       </div>
 
       <div class="control-group speed-control" title="Reading playback speed (0.1x – 2.0x)">
@@ -66,10 +52,6 @@
         <button type="button" class="btn" id="pasteMdBtn" title="Paste Markdown text directly">📋 Paste .md</button>
         <button type="button" class="btn btn-primary" id="openFileBtn">📂 Open .md</button>
         <button type="button" class="btn btn-install" id="installAppBtn" style="display: none;">📲 Install</button>
-      </div>
-
-      <div class="mobile-audio-tip mobile-only">
-        Tip: On iPhone, make sure the side silent switch is off so speech audio plays.
       </div>
     </div>
   </header>

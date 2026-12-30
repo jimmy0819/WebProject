@@ -42,9 +42,7 @@
     els.voiceSelect = document.getElementById('voiceSelect');
     els.speedSlider = document.getElementById('speedSlider');
     els.speedValue = document.getElementById('speedValue');
-    els.mobileSpeedBadge = document.getElementById('mobileSpeedBadge');
     els.mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    els.mobileAudioBtn = document.getElementById('mobileAudioBtn');
     els.audioToolbar = document.getElementById('audioToolbar');
     els.unitDrawer = document.getElementById('unitDrawer');
     els.drawerCloseBtn = document.getElementById('drawerCloseBtn');
@@ -180,18 +178,8 @@
     if (els.mobileMenuBtn) els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
   }
 
-  function toggleAudioTray(forceState) {
-    if (!els.audioToolbar) return;
-    const next = typeof forceState === 'boolean' ? forceState : !els.audioToolbar.classList.contains('open');
-    els.audioToolbar.classList.toggle('open', next);
-    if (els.mobileAudioBtn) {
-      els.mobileAudioBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
-    }
-  }
-
   function openPasteModal() {
     closeDrawer();
-    toggleAudioTray(false);
     els.pasteNameInput.value = '';
     els.pasteTextInput.value = '';
     els.pasteModal.classList.add('visible');
@@ -206,7 +194,35 @@
     document.body.classList.remove('modal-open');
   }
 
-  /* ==================== Speech Synthesis (Mobile-Friendly TTS) ==================== */
+  /* ==================== Speech Synthesis (Traditional Chinese Only) ==================== */
+
+  function isTraditionalChineseVoice(voice) {
+    const lang = (voice.lang || '').toLowerCase().replace(/_/g, '-');
+    const name = (voice.name || '').toLowerCase();
+
+    // Exclude Simplified Chinese and Cantonese (Hong Kong)
+    if (
+      /^zh-(cn|hans|sg|hk|mo|yue)\b/.test(lang) ||
+      /\bcantonese\b|粵語|廣東話|hong\s*kong|香港/.test(name)
+    ) {
+      return false;
+    }
+
+    // Include Taiwan Mandarin / Traditional Chinese locale tags
+    if (lang === 'zh-tw' || lang === 'zh-hant-tw' || lang === 'zh-hant') {
+      return true;
+    }
+
+    // Include generic "zh" voices only if clearly named as Taiwan / Traditional Chinese
+    if (
+      lang === 'zh' &&
+      /taiwan|台灣|臺灣|國語|meijia|美佳|hsiaochen|hsiaoyu|yunjhe|yating|hanhan|zhiwei/.test(name)
+    ) {
+      return true;
+    }
+
+    return false;
+  }
 
   function loadVoices() {
     if (!state.speech.supported) {
@@ -216,23 +232,24 @@
     }
 
     const allVoices = window.speechSynthesis.getVoices() || [];
-    const zhVoices = allVoices.filter((v) => /^zh/i.test(v.lang) || /chinese|mandarin|taiwan|國語|中文|美佳|婷婷/i.test(v.name || ''));
-    const sortedZh = zhVoices.sort((a, b) => voiceScore(b) - voiceScore(a));
-    const list = sortedZh.length > 0 ? sortedZh : allVoices;
-    state.speech.voices = list;
+    const twVoices = allVoices
+      .filter(isTraditionalChineseVoice)
+      .sort((a, b) => voiceScore(b) - voiceScore(a));
+    state.speech.voices = twVoices;
 
-    if (!list.length) {
-      els.voiceSelect.innerHTML = '<option value="">Default (zh-TW)</option>';
+    if (!twVoices.length) {
+      state.speech.selectedVoiceURI = '';
+      els.voiceSelect.innerHTML = '<option value="">繁體中文 (zh-TW)</option>';
       return;
     }
 
-    const stillExists = list.some((v) => v.voiceURI === state.speech.selectedVoiceURI);
+    const stillExists = twVoices.some((v) => v.voiceURI === state.speech.selectedVoiceURI);
     if (!stillExists) {
-      state.speech.selectedVoiceURI = list[0].voiceURI;
+      state.speech.selectedVoiceURI = twVoices[0].voiceURI;
     }
 
     els.voiceSelect.innerHTML = '';
-    for (const v of list) {
+    for (const v of twVoices) {
       const opt = document.createElement('option');
       opt.value = v.voiceURI;
       opt.textContent = `${v.name} (${v.lang})`;
@@ -246,10 +263,8 @@
     const name = (voice.name || '').toLowerCase();
     let score = 0;
     if (lang === 'zh-tw' || lang === 'zh-hant-tw') score += 100;
-    else if (lang.startsWith('zh-hant')) score += 85;
-    else if (lang.startsWith('zh-hk')) score += 60;
-    else if (lang.startsWith('zh-cn') || lang.startsWith('zh-hans')) score += 50;
-    else if (lang.startsWith('zh')) score += 40;
+    else if (lang === 'zh-hant') score += 85;
+    else score += 50;
     if (name.includes('natural') || name.includes('online') || name.includes('google') || name.includes('enhanced') || name.includes('premium')) score += 15;
     if (name.includes('taiwan') || name.includes('hsiaochen') || name.includes('yunjhe') || name.includes('meijia') || name.includes('美佳') || name.includes('yating')) score += 12;
     return score;
@@ -406,9 +421,6 @@
     const formatted = `${state.speech.rate.toFixed(1)}x`;
     els.speedSlider.value = state.speech.rate.toFixed(1);
     els.speedValue.textContent = formatted;
-    if (els.mobileSpeedBadge) {
-      els.mobileSpeedBadge.textContent = formatted;
-    }
   }
 
   /* ==================== File Loading ==================== */
@@ -473,7 +485,6 @@
     }
 
     if (loadedAny) {
-      toggleAudioTray(false);
       closeDrawer();
     }
   }
@@ -1100,7 +1111,6 @@
     els.mobileMenuBtn.addEventListener('click', openDrawer);
     els.drawerCloseBtn.addEventListener('click', closeDrawer);
     els.drawerBackdrop.addEventListener('click', closeDrawer);
-    els.mobileAudioBtn.addEventListener('click', () => toggleAudioTray());
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -1216,8 +1226,9 @@
 
     if (state.speech.supported) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
-      // iOS Safari sometimes loads voices asynchronously without firing onvoiceschanged
+      // Mobile browsers sometimes populate voices lazily without firing onvoiceschanged
       setTimeout(loadVoices, 300);
+      setTimeout(loadVoices, 1000);
     }
   }
 

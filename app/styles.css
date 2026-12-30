@@ -1244,10 +1244,11 @@ textarea {
   }
 
   .topbar {
-    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    position: static;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
     flex-direction: column;
     align-items: stretch;
-    gap: 0;
+    gap: 8px;
   }
 
   .topbar-main {
@@ -1262,39 +1263,35 @@ textarea {
   }
 
   .brand-text h1 {
-    font-size: 0.96rem;
+    font-size: 0.98rem;
   }
 
   .brand-sub {
     font-size: 0.74rem;
-    max-width: 48vw;
+    max-width: calc(100vw - 120px);
   }
 
-  /* Collapsible audio & file tray on mobile */
+  /* Always-visible Voice & Speed controls on mobile */
   .toolbar {
-    display: none;
+    display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    padding-top: 10px;
-    margin-top: 8px;
+    gap: 8px;
+    padding-top: 8px;
     border-top: 1px solid var(--border);
-  }
-
-  .toolbar.open {
-    display: flex;
   }
 
   .control-group {
     width: 100%;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 7px 12px;
     min-height: 44px;
   }
 
   .control-group select {
     max-width: none;
     flex: 1;
+    min-width: 0;
     text-align: right;
     font-size: 16px;
   }
@@ -1312,7 +1309,7 @@ textarea {
   }
 
   .toolbar-actions .btn {
-    min-height: 44px;
+    min-height: 42px;
     width: 100%;
   }
 
