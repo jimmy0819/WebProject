@@ -14,6 +14,7 @@
     activeFileIndex: 0,
     activeUnitIndex: 0,
     paragraphVisible: false,
+    quizTextVisible: false,
     answers: loadJson(STORAGE_KEY, {}),
     deferredInstallPrompt: null,
     speech: {
@@ -25,6 +26,7 @@
           ? Math.min(2.0, Math.max(0.1, savedPrefs.rate))
           : 0.8,
       speakingSentenceIndex: -1,
+      speakingKey: '',
       playingAll: false,
       activeUtterance: null,
       seq: 0,
@@ -40,6 +42,7 @@
     els.pasteMdBtn = document.getElementById('pasteMdBtn');
     els.installAppBtn = document.getElementById('installAppBtn');
     els.voiceSelect = document.getElementById('voiceSelect');
+    els.voiceHelpBtn = document.getElementById('voiceHelpBtn');
     els.speedSlider = document.getElementById('speedSlider');
     els.speedValue = document.getElementById('speedValue');
     els.mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -62,6 +65,10 @@
     els.mainPanel = document.getElementById('mainPanel');
     els.resetAllBtn = document.getElementById('resetAllBtn');
     els.removeCustomFileBtn = document.getElementById('removeCustomFileBtn');
+    // Help modal
+    els.helpModal = document.getElementById('helpModal');
+    els.helpCloseBtn = document.getElementById('helpCloseBtn');
+    els.helpDoneBtn = document.getElementById('helpDoneBtn');
     // Paste modal
     els.pasteModal = document.getElementById('pasteModal');
     els.pasteNameInput = document.getElementById('pasteNameInput');
@@ -178,6 +185,19 @@
     if (els.mobileMenuBtn) els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
   }
 
+  function openHelpModal() {
+    closeDrawer();
+    els.helpModal.classList.add('visible');
+    els.helpModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeHelpModal() {
+    els.helpModal.classList.remove('visible');
+    els.helpModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+  }
+
   function openPasteModal() {
     closeDrawer();
     els.pasteNameInput.value = '';
@@ -281,6 +301,7 @@
     state.speech.seq++;
     state.speech.playingAll = false;
     state.speech.speakingSentenceIndex = -1;
+    state.speech.speakingKey = '';
     state.speech.activeUtterance = null;
     if (state.speech.supported) {
       try {
@@ -349,16 +370,44 @@
 
     stopSpeaking();
     state.speech.speakingSentenceIndex = index;
+    state.speech.speakingKey = `sent-${index}`;
     updateSpeakingHighlight();
 
     speakText(
       unit.sentences[index],
       () => {
         state.speech.speakingSentenceIndex = -1;
+        state.speech.speakingKey = '';
         updateSpeakingHighlight();
       },
       () => {
         state.speech.speakingSentenceIndex = -1;
+        state.speech.speakingKey = '';
+        updateSpeakingHighlight();
+      }
+    );
+  }
+
+  function handleSpeakItem(key, text) {
+    if (!text) return;
+
+    if (state.speech.speakingKey === key && !state.speech.playingAll) {
+      stopSpeaking();
+      return;
+    }
+
+    stopSpeaking();
+    state.speech.speakingKey = key;
+    updateSpeakingHighlight();
+
+    speakText(
+      text,
+      () => {
+        state.speech.speakingKey = '';
+        updateSpeakingHighlight();
+      },
+      () => {
+        state.speech.speakingKey = '';
         updateSpeakingHighlight();
       }
     );
@@ -382,6 +431,7 @@
         return;
       }
       state.speech.speakingSentenceIndex = idx;
+      state.speech.speakingKey = `sent-${idx}`;
       updateSpeakingHighlight();
       speakText(
         unit.sentences[idx],
@@ -409,6 +459,13 @@
       const isActive = idx === state.speech.speakingSentenceIndex;
       btn.classList.toggle('speaking', isActive);
       btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    const speakables = els.mainPanel.querySelectorAll('[data-speak-key]');
+    speakables.forEach((el) => {
+      const isActive = el.getAttribute('data-speak-key') === state.speech.speakingKey;
+      el.classList.toggle('speaking', isActive);
+      el.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
 
     const playAllBtn = document.getElementById('playAllBtn');
@@ -446,6 +503,7 @@
         state.activeFileIndex = existingIdx;
         state.activeUnitIndex = 0;
         state.paragraphVisible = false;
+        state.quizTextVisible = false;
       }
     } else {
       state.files.push({ fileName, doc, isCustom });
@@ -453,6 +511,7 @@
         state.activeFileIndex = state.files.length - 1;
         state.activeUnitIndex = 0;
         state.paragraphVisible = false;
+        state.quizTextVisible = false;
       }
     }
 
@@ -634,6 +693,7 @@
         stopSpeaking();
         state.activeUnitIndex = idx;
         state.paragraphVisible = false;
+        state.quizTextVisible = false;
         savePrefs();
         closeDrawer();
         renderAll();
@@ -713,6 +773,7 @@
     headerCard.querySelector('#resetUnitBtn').addEventListener('click', () => {
       state.answers[activeFile.fileName][unit.id] = {};
       state.paragraphVisible = false;
+      state.quizTextVisible = false;
       saveAnswers();
       renderAll();
     });
@@ -773,17 +834,32 @@
     readingCard.querySelector('#playAllBtn').addEventListener('click', handlePlayAll);
     els.mainPanel.appendChild(readingCard);
 
-    // 3. Comprehension Questionnaire Card (Answers hidden until answered)
+    // 3. Comprehension Questionnaire Card (Questions & options hidden by default, like the paragraph)
     if (unit.questions.length > 0) {
       const quizCard = document.createElement('section');
       quizCard.className = 'card';
       quizCard.innerHTML = `
         <div class="card-head">
-          <h3 class="card-title">✏️ Comprehension Questionnaire</h3>
-          <span class="card-hint">Answered ${stats.answered} / ${stats.total}</span>
+          <div>
+            <h3 class="card-title">✏️ Comprehension Questionnaire <span class="card-hint">${
+              state.quizTextVisible
+                ? `Answered ${stats.answered} / ${stats.total}`
+                : `Text hidden · Answered ${stats.answered} / ${stats.total}`
+            }</span></h3>
+          </div>
+          <div class="card-head-actions quiz-head-actions">
+            <button type="button" class="btn" id="toggleQuizTextBtn" aria-pressed="${state.quizTextVisible ? 'true' : 'false'}">
+              ${state.quizTextVisible ? '🙈 Hide Text' : '👁 Show Text'}
+            </button>
+          </div>
         </div>
         <div class="question-list" id="questionList"></div>
       `;
+
+      quizCard.querySelector('#toggleQuizTextBtn').addEventListener('click', () => {
+        state.quizTextVisible = !state.quizTextVisible;
+        renderMainUnit(activeFile);
+      });
 
       const qListEl = quizCard.querySelector('#questionList');
       unit.questions.forEach((q) => {
@@ -791,18 +867,37 @@
         const qBlock = document.createElement('div');
         qBlock.className = 'question-block';
 
-        const promptEl = document.createElement('p');
-        promptEl.className = 'question-prompt';
-        promptEl.textContent = `${q.number}. ${q.prompt}`;
-        qBlock.appendChild(promptEl);
+        const qKey = `q-${q.number}`;
+        const promptBtn = document.createElement('button');
+        promptBtn.type = 'button';
+        promptBtn.className =
+          'quiz-prompt-btn' +
+          (state.quizTextVisible ? '' : ' text-hidden') +
+          (state.speech.speakingKey === qKey ? ' speaking' : '');
+        promptBtn.setAttribute('data-speak-key', qKey);
+        promptBtn.setAttribute('aria-label', `Listen to question ${q.number}`);
+        promptBtn.innerHTML = `
+          <span class="quiz-prompt-num">Q${q.number}</span>
+          ${
+            state.quizTextVisible
+              ? `<span class="quiz-prompt-text">${escapeHtml(q.prompt)}</span>`
+              : `<span class="quiz-prompt-masked">Question ${q.number} · Tap to listen</span>`
+          }
+          <span class="speaker-icon" aria-hidden="true">🔊</span>
+        `;
+        promptBtn.addEventListener('click', () => handleSpeakItem(qKey, q.prompt));
+        qBlock.appendChild(promptBtn);
 
         const optGrid = document.createElement('div');
         optGrid.className = 'option-grid';
 
         q.options.forEach((opt) => {
+          const optRow = document.createElement('div');
+          optRow.className = 'option-row';
+
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'option-btn';
+          btn.className = 'option-btn' + (state.quizTextVisible ? '' : ' text-hidden');
 
           const isSelected = (qRecord.selected || []).includes(opt.key);
           const isRightKey = q.answers.includes(opt.key);
@@ -822,7 +917,11 @@
 
           btn.innerHTML = `
             <span class="option-key">${escapeHtml(opt.key)}</span>
-            <span>${escapeHtml(opt.text)}</span>
+            ${
+              state.quizTextVisible
+                ? `<span>${escapeHtml(opt.text)}</span>`
+                : `<span class="option-masked">Option ${escapeHtml(opt.key)}</span>`
+            }
           `;
 
           btn.addEventListener('click', () => {
@@ -842,7 +941,20 @@
             }
           });
 
-          optGrid.appendChild(btn);
+          const optKey = `q-${q.number}-${opt.key}`;
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className =
+            'option-speak-btn' + (state.speech.speakingKey === optKey ? ' speaking' : '');
+          speakBtn.setAttribute('data-speak-key', optKey);
+          speakBtn.setAttribute('aria-label', `Listen to option ${opt.key}`);
+          speakBtn.title = `Listen to option ${opt.key}`;
+          speakBtn.textContent = '🔊';
+          speakBtn.addEventListener('click', () => handleSpeakItem(optKey, opt.text));
+
+          optRow.appendChild(btn);
+          optRow.appendChild(speakBtn);
+          optGrid.appendChild(optRow);
         });
 
         qBlock.appendChild(optGrid);
@@ -917,6 +1029,7 @@
             stopSpeaking();
             state.activeUnitIndex++;
             state.paragraphVisible = false;
+            state.quizTextVisible = false;
             savePrefs();
             renderAll();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1026,6 +1139,7 @@
         stopSpeaking();
         state.activeUnitIndex--;
         state.paragraphVisible = false;
+        state.quizTextVisible = false;
         savePrefs();
         renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1040,6 +1154,7 @@
         stopSpeaking();
         state.activeUnitIndex++;
         state.paragraphVisible = false;
+        state.quizTextVisible = false;
         savePrefs();
         renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1082,6 +1197,13 @@
     els.pasteMdBtn.addEventListener('click', openPasteModal);
     els.emptyPasteBtn.addEventListener('click', openPasteModal);
 
+    els.voiceHelpBtn.addEventListener('click', openHelpModal);
+    els.helpCloseBtn.addEventListener('click', closeHelpModal);
+    els.helpDoneBtn.addEventListener('click', closeHelpModal);
+    els.helpModal.addEventListener('click', (e) => {
+      if (e.target === els.helpModal) closeHelpModal();
+    });
+
     els.pasteCloseBtn.addEventListener('click', closePasteModal);
     els.pasteCancelBtn.addEventListener('click', closePasteModal);
     els.pasteModal.addEventListener('click', (e) => {
@@ -1116,6 +1238,7 @@
       if (e.key === 'Escape') {
         closeDrawer();
         closePasteModal();
+        closeHelpModal();
       }
     });
 
@@ -1143,6 +1266,7 @@
       state.activeFileIndex = parseInt(e.target.value, 10) || 0;
       state.activeUnitIndex = 0;
       state.paragraphVisible = false;
+      state.quizTextVisible = false;
       savePrefs();
       closeDrawer();
       renderAll();
@@ -1154,6 +1278,7 @@
       if (!confirm(`Reset all quiz answers for "${file.doc.docTitle}"?`)) return;
       state.answers[file.fileName] = {};
       state.paragraphVisible = false;
+      state.quizTextVisible = false;
       saveAnswers();
       renderAll();
     });
@@ -1169,6 +1294,7 @@
         state.activeFileIndex = Math.max(0, state.activeFileIndex - 1);
         state.activeUnitIndex = 0;
         state.paragraphVisible = false;
+        state.quizTextVisible = false;
         savePrefs();
         renderAll();
       });

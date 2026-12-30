@@ -39,6 +39,7 @@
       <div class="control-group voice-control" title="Traditional Chinese (zh-TW) voice">
         <label for="voiceSelect">Voice</label>
         <select id="voiceSelect" aria-label="Traditional Chinese voice"></select>
+        <button type="button" class="help-inline-btn" id="voiceHelpBtn" aria-label="Voice and app help" title="How to add or change voices">?</button>
       </div>
 
       <div class="control-group speed-control" title="Reading playback speed (0.1x – 2.0x)">
@@ -62,6 +63,53 @@
     <div class="drop-card">
       <h2>Drop TOCFL Markdown File</h2>
       <p>Release to open your generated <code>.md</code> reading practice file.</p>
+    </div>
+  </div>
+
+  <!-- Voice & App Help Modal -->
+  <div class="modal-backdrop" id="helpModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="helpModalTitle">❓ Help &amp; Adding Voices</h2>
+        <button type="button" class="icon-btn" id="helpCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body help-body">
+        <div class="help-section">
+          <h3>Why does my phone only show 1 voice?</h3>
+          <p>This app uses your device's built-in browser speech engine (Web Speech API), so the voice list depends on what is installed on your phone or PC.</p>
+        </div>
+
+        <div class="help-section">
+          <h3>📱 iPhone / iPad (iOS)</h3>
+          <ol>
+            <li>Open <strong>Settings → Accessibility → Spoken Content → Voices → Chinese (Taiwan)</strong><br /><span class="help-zh">設定 → 輔助使用 → 語音內容 → 聲音 → 中文（台灣）</span></li>
+            <li>Download additional or <strong>Enhanced</strong> voices (such as <em>Meijia Enhanced</em>, <em>Li-Mu</em>, or <em>Yu-Shu</em>), then refresh this page.</li>
+            <li><strong>No sound?</strong> Make sure the physical side silent/mute switch is turned off.</li>
+          </ol>
+        </div>
+
+        <div class="help-section">
+          <h3>🤖 Android</h3>
+          <ol>
+            <li>Open <strong>Settings → Accessibility</strong> (or <strong>System</strong>) <strong>→ Text-to-speech output</strong>.</li>
+            <li>Tap the gear icon (⚙️) next to <strong>Speech Services by Google → Install voice data → Chinese (Taiwan)</strong> and choose your preferred voice variant.</li>
+            <li><em>Note:</em> Android Chrome still lists only 1 <code>zh-TW</code> entry, but it will speak with whichever Taiwan voice you picked in Android settings.</li>
+          </ol>
+        </div>
+
+        <div class="help-section">
+          <h3>💻 Windows PC</h3>
+          <p><strong>Microsoft Edge</strong> includes several free Natural Taiwan voices (<em>HsiaoChen</em>, <em>YunJhe</em>, <em>HsiaoYu</em>) automatically. You can also manage system voices under <strong>Settings → Time &amp; language → Speech</strong>.</p>
+        </div>
+
+        <div class="help-section">
+          <h3>📖 Listening-First Study Flow</h3>
+          <p>Both the <strong>Reading Paragraph</strong> and <strong>Comprehension Questionnaire</strong> start hidden so you can practice listening first. Tap any sentence, question, or option <strong>🔊</strong> button to listen, use <strong>👁 Show Text</strong> whenever you need to read, and answer all questions to unlock <strong>Vocabulary &amp; Grammar</strong>.</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="helpDoneBtn">Got it</button>
+      </div>
     </div>
   </div>
 

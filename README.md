@@ -41,7 +41,7 @@ Open [`index.html`](index.html) directly in Chrome, Edge, or Safari (no build st
 
 - **Load Markdown Lessons:** Automatically loads all lessons listed in `lessons/manifest.json` (and bundled in `app/default-lesson.js`), and lets you import any newly generated `.md` file via **Open `.md`**, **Paste `.md`** (handy on phones), or drag-and-drop. Imported lessons, answers, playback speed, and last opened unit are saved in `localStorage`.
 - **Listening-First Hidden Text + Line-by-Line Speech (TTS):** Paragraph text is hidden by default (and automatically re-hides whenever you move to another unit) so you can practice listening first; tap any sentence line to hear it spoken in Traditional Chinese (`zh-TW`) with selectable voice and a playback speed slider (`0.1x`–`2.0x`), use **Show Text / Hide Text** to toggle visibility, or tap **Read All**.
-- **Interactive Questionnaire:** Answer keys remain hidden until you answer each question, revealing immediate feedback and the explanation from the Markdown file.
+- **Interactive Questionnaire (Listening-First):** Questions and options are also hidden by default (with a **Show Text / Hide Text** button just like the paragraph). Tap any question or any option's `🔊` button to hear it spoken before answering; answer keys stay hidden until you submit your choice.
 - **Progressive Unlock:** Vocabulary (tap any word to listen; auto-formatted as cards on narrow phone screens) and Grammar notes stay locked until all questions in the current unit are answered.
 
 ### Using on Your Phone (iOS & Android)
@@ -59,6 +59,14 @@ The app is mobile-responsive and includes a **PWA manifest** (`manifest.webmanif
    - Once opened online once, cached lessons work **offline**.
 3. **Adding New Lessons:**
    - Place new `.md` files in `lessons/` and run `powershell -ExecutionPolicy Bypass -File .\scripts\sync-lessons.ps1` to update `lessons/manifest.json` and `app/default-lesson.js` — or import/paste them directly on your phone.
+
+### Adding or Changing Voices (Phone & PC)
+
+Because the app uses each device's built-in browser speech engine (Web Speech API), available Traditional Chinese (`zh-TW`) voices depend on your device (also available in-app via the **`?`** button next to the Voice dropdown):
+
+- **iPhone / iPad (iOS):** Go to **Settings → Accessibility → Spoken Content → Voices → Chinese (Taiwan)** (`設定 → 輔助使用 → 語音內容 → 聲音 → 中文（台灣）`) to download extra/Enhanced voices (*Meijia Enhanced*, *Li-Mu*, *Yu-Shu*), then refresh the page. Make sure the side mute switch is off.
+- **Android:** Go to **Settings → Accessibility (or System) → Text-to-speech output → Speech Services by Google (⚙️) → Install voice data → Chinese (Taiwan)** and pick your preferred Taiwan voice variant. *(Chrome still shows 1 `zh-TW` option, but speaks with whichever voice you selected in Android settings.)*
+- **Windows PC:** **Microsoft Edge** includes multiple free Natural Taiwan voices (*HsiaoChen*, *YunJhe*, *HsiaoYu*) automatically; additional system voices can be managed under **Settings → Time & language → Speech**.
 
 ## Reading Practice Design
 
