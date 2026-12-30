@@ -1,12 +1,148 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
-<title>Page Title</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d6f6a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TOCFL 閱讀" />
+  <title>TOCFL 閱讀練習 — Reading &amp; Listening Studio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="app/icon.svg" />
+  <link rel="apple-touch-icon" href="app/icon-192.png" />
+  <link rel="stylesheet" href="app/styles.css" />
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand-row">
+        <button
+          type="button"
+          class="icon-btn mobile-only"
+          id="mobileMenuBtn"
+          aria-label="Open lessons and units menu"
+          aria-expanded="false"
+          aria-controls="unitDrawer"
+        >☰</button>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">華</div>
+          <div class="brand-text">
+            <h1>TOCFL 閱讀練習</h1>
+            <div class="brand-sub" id="brandSub">Loading lesson…</div>
+          </div>
+        </div>
+      </div>
 
-<h1>This is a Heading</h1>
-<p>This is a paragraph.</p>
+      <div class="mobile-quick-actions mobile-only">
+        <button
+          type="button"
+          class="btn btn-compact"
+          id="mobileAudioBtn"
+          aria-expanded="false"
+          aria-controls="audioToolbar"
+          title="Audio &amp; lesson controls"
+        >
+          <span aria-hidden="true">🔊</span>
+          <span id="mobileSpeedBadge">0.8x</span>
+        </button>
+      </div>
+    </div>
 
+    <div class="toolbar" id="audioToolbar">
+      <div class="control-group" title="Speech synthesis voice">
+        <label for="voiceSelect">Voice</label>
+        <select id="voiceSelect" aria-label="Chinese voice"></select>
+      </div>
+
+      <div class="control-group speed-control" title="Reading playback speed (0.1x – 2.0x)">
+        <label for="speedSlider">Speed</label>
+        <input type="range" id="speedSlider" min="0.1" max="2.0" step="0.1" value="0.8" aria-label="Reading playback speed" />
+        <span class="speed-value" id="speedValue">0.8x</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <input type="file" id="fileInput" multiple hidden />
+        <button type="button" class="btn" id="pasteMdBtn" title="Paste Markdown text directly">📋 Paste .md</button>
+        <button type="button" class="btn btn-primary" id="openFileBtn">📂 Open .md</button>
+        <button type="button" class="btn btn-install" id="installAppBtn" style="display: none;">📲 Install</button>
+      </div>
+
+      <div class="mobile-audio-tip mobile-only">
+        Tip: On iPhone, make sure the side silent switch is off so speech audio plays.
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-card">
+      <h2>Drop TOCFL Markdown File</h2>
+      <p>Release to open your generated <code>.md</code> reading practice file.</p>
+    </div>
+  </div>
+
+  <!-- Paste Markdown Modal (especially convenient on phones) -->
+  <div class="modal-backdrop" id="pasteModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="pasteModalTitle">📋 Paste TOCFL Markdown</h2>
+        <button type="button" class="icon-btn" id="pasteCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label" for="pasteNameInput">Lesson Name (optional)</label>
+        <input type="text" id="pasteNameInput" class="modal-input" placeholder="e.g. level1_set3.md" />
+        <label class="modal-label" for="pasteTextInput">Markdown Content</label>
+        <textarea id="pasteTextInput" class="modal-textarea" rows="8" placeholder="Paste your generated TOCFL reading practice Markdown here…"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="pasteCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="pasteLoadBtn">Load Lesson</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" id="emptyState" style="display: none;">
+    <h2>Open a TOCFL Reading Practice File</h2>
+    <p>Choose a generated <code>.md</code> file, paste Markdown text, or drag and drop a file anywhere on this page.</p>
+    <div class="empty-actions">
+      <button type="button" class="btn btn-primary" id="emptyOpenBtn">📂 Choose .md File</button>
+      <button type="button" class="btn" id="emptyPasteBtn">📋 Paste Markdown</button>
+    </div>
+  </div>
+
+  <main class="layout" id="appLayout" style="display: none;">
+    <aside class="sidebar" id="unitDrawer" aria-label="Units">
+      <div class="drawer-mobile-bar mobile-only">
+        <span class="drawer-title">Lessons &amp; Units</span>
+        <button type="button" class="icon-btn" id="drawerCloseBtn" aria-label="Close menu">✕</button>
+      </div>
+      <div class="sidebar-header">
+        <div class="file-switcher" id="fileSwitcherWrap" style="display: none;">
+          <label for="fileSwitcher" class="sr-only">Loaded lesson file</label>
+          <select id="fileSwitcher" aria-label="Loaded lesson file"></select>
+        </div>
+        <div class="progress-row">
+          <span id="progressLabel">Units Completed: 0 / 0</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+        <div class="sidebar-meta-actions">
+          <button type="button" class="btn btn-ghost btn-xs" id="removeCustomFileBtn" style="display: none;">🗑 Remove</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="resetAllBtn">↺ Reset All Progress</button>
+        </div>
+      </div>
+      <ul class="unit-list" id="unitList"></ul>
+    </aside>
+
+    <div class="main-panel" id="mainPanel"></div>
+  </main>
+
+  <script src="app/parser.js"></script>
+  <script src="app/default-lesson.js"></script>
+  <script src="app/app.js"></script>
 </body>
 </html>
